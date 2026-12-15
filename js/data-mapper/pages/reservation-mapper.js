@@ -117,7 +117,8 @@
   //    `reservationGuide` 도 `usageGuide` 뒷부분과 겹치는 경우가 흔해 같은 검사를 한다.
   ReservationMapper.prototype.buildGuideText = function () {
     var prop = this.getProperty();
-    var usage = this.cleanText(prop.usageGuide);
+    // ⚠️ usageGuide 뒤에 붙는 채널 문구 블록은 걷어낸다 (base-mapper stripChannelBlocks)
+    var usage = this.cleanText(this.stripChannelBlocks(prop.usageGuide));
     var parts = [];
 
     var checkInOut = this.cleanText(prop.checkInOutInfo);

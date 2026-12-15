@@ -333,7 +333,7 @@ E2 도 같은 처리를 해 뒀다. 스타일 규칙은 **494개 전부 이식�
 
 | 파일              | 원본                | 크기  | 사용처                                                          |
 | ----------------- | ------------------- | ----- | --------------------------------------------------------------- |
-| `price.png`       | `reserve_price.png` | 34×34 | 헤더 예약 버튼 특가 배지 (`.res_ico`)                           |
+| `price.png`       | `reserve_price.png` | 34×34 | 헤더 예약 버튼 특가 배지 (`.res_ico`) — YBS 있을 때만 |
 | `mobile_menu.png` | `menu.png`          | 35×40 | 모바일 메뉴 버튼 (`.btn_menu`)                                  |
 | `close.png`       | `close.png`         | 20×20 | LNB 패널 닫기 (`.btn_lnb_close`)                                |
 | `close2.png`      | `close2.png`        | 17×16 | 모바일 aside 닫기 (`.aside .btn_close`, CSS `background-image`) |
@@ -402,7 +402,7 @@ E2 도 같은 처리를 해 뒀다. 스타일 규칙은 **494개 전부 이식�
 | `data-rooms-submenu`                  | ROOMS `.depth_box` / aside `.depth_list`         | `customFields.roomtypes[]`                     | `미리보기` li 뒤에 `data-generated="room"` 으로 추가                                   |
 | `data-special-submenu`                | SPECIAL `.depth_box` / aside `.depth_list`       | `property.facilities[]`                        | 컨테이너를 비우고 전량 생성                                                            |
 | `data-booking-link`                   | 헤더 예약 버튼 / RESERVE `depth1_a` / `예약하기` | `property.realtimeBookingId`                   | URL 형태일 때만 `href` 주입, 아니면 `#!` 유지                                          |
-| `data-ybs-button` / `data-ybs-wrap`   | `.btn_reserve` (감싼 `span.ybs_wrap`)            | `property.ybsId`                               | 없으면 `span` 째 숨김. 링크는 `https://www.yapen.co.kr/external?ypIdx={ybsId}`         |
+| `data-ybs-button` / `data-ybs-wrap`   | 헤더 `.btn_reserve`(감싼 `span.ybs_wrap`) + 푸터 `a.privacy` 「야놀자 YBS」| `property.ybsId`                               | 없으면 `span` 째 숨김. 링크는 `https://www.yapen.co.kr/external?ypIdx={ybsId}`         |
 | `data-menu-id="layout-map"`           | ROOMS `미리보기` li                              | `pages.layoutMap.sections[0].enabled`          | `false` 면 li 숨김                                                                     |
 | `data-rooms-link`                     | 대메뉴 ROOMS 링크                                | `pages.layoutMap.sections[0].enabled`          | 켜짐 → `layout-map.html` / 꺼짐 → 첫 객실 상세                                          |
 | `data-travel-menu`                    | TRAVEL `li` / aside 블록                         | `pages.nearbyAttractions.sections[0].enabled`  | `false` 면 숨김                                                                        |
@@ -1520,3 +1520,21 @@ Room Preview(미리보기)  →  전체 객실 (그룹과 무관), 카드마다 
   매퍼는 이름만 바꾼다**.
 - 값이 없을 때(백오피스 미입력 → `""`) 는 건드리지 않으므로 기존 트립일레븐 문구가 그대로 남는다.
 - `trip11.kr` 링크는 변경하지 않는다.
+
+---
+
+## landing.html (선택 기능 — 여러 숙소 게이트)
+
+헤더/푸터가 없는 별도 페이지다. 한 운영자가 여러 숙소를 가진 경우 홈에 들어가기 전에 숙소 카드 1~3장을 보여 준다 (t-template-A 와 같은 구현).
+
+- `pages.landing.sections[0].enabled === true` 면 `index.html` 진입을 `landing.html` 로 되돌린다 (`index-mapper.js` 의 `shouldEnterLanding` · `earlyLandingGate`).
+- 어드민 미리보기(iframe), 같은 사이트 안에서 온 경우, 카드에 등록된 연결 숙소 도메인에서 온 경우는 건너뛴다. 쿼리 파라미터 없이 `document.referrer` 로만 가른다.
+- `enabled !== true` 인데 `landing.html` 을 직접 열면 `404.html` 로 보낸다.
+
+| data-\* 속성 / 요소     | JSON 경로 (`pages.landing.sections[0]` 기준)                                        |
+| ---------------------- | ----------------------------------------------------------------------------------- |
+| `data-landing-cards`   | `about[]` — `order` 순으로 li 동적 생성, `data-count` = `min(카드 수, 3)`             |
+| `.landing_card_bg`     | `about[i].images` 중 선택된 첫 장                                                   |
+| `.landing_card_logo_img` | `hero.images` 중 `blockId === about[i].blockId` (없으면 `about[i].propertyName` 글자) |
+| `.landing_card_title`  | `about[i].title` (입력했을 때만)                                                    |
+| 카드 링크(새 탭)       | `about[i].propertyId === property.id` → `./index.html`, 그 외 → `about[i].domain`, 도메인이 없으면 이동 없음 |

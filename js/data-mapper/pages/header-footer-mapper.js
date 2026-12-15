@@ -155,8 +155,12 @@
   };
 
   // MAPPER: property.ybsId → [data-ybs-button] (없으면 감싸는 영역째 숨김)
+  //                        → [data-ybs-badge] 예약하기 「특가」 배지 (B·D·J·L 과 같은 운영 규칙: YBS 가 켜진 숙소만)
   HeaderFooterMapper.prototype.mapYbs = function () {
     var ybsId = this.getProperty().ybsId;
+    document.querySelectorAll('[data-ybs-badge]').forEach(function (el) {
+      el.style.display = ybsId ? '' : 'none';
+    });
     document.querySelectorAll('[data-ybs-button]').forEach(function (el) {
       var host = el.closest('[data-ybs-wrap]') || el;
       if (!ybsId) {
@@ -386,7 +390,7 @@
     var footer = this.getCustomFields().footer || {};
     var footerMarks = footer;
     var marks = Array.isArray(footerMarks.ruralStayMarks)
-      ? footerMarks.ruralStayMarks.slice(0, 2)
+      ? footerMarks.ruralStayMarks.slice(0, 3)
       : [footerMarks.ruralStayMark];
     var markUrl = marks.some(function (mark) { return mark && mark.url; });
 
@@ -400,8 +404,8 @@
         var mark = marks[index];
         var url = mark && mark.url ? String(mark.url) : '';
         img.style.display = url ? 'inline-block' : 'none';
-        img.style.maxWidth = count > 1 ? 'calc((100% - 12px) / 2)' : '';
-        img.style.marginLeft = index && url && marks[0] && marks[0].url ? '12px' : '';
+        img.style.maxWidth = count > 1 ? 'calc((100% - ' + 12 * (count - 1) + 'px) / ' + count + ')' : '';
+        img.style.marginLeft = url && marks.slice(0, index).some(function (prev) { return prev && prev.url; }) ? '12px' : '';
         if (!url) {
           img.removeAttribute('src');
           return;
